@@ -82,7 +82,7 @@ export default function Home() {
         transition={{ duration: 0.4 }}
         className="bg-zinc-950 border-b border-zinc-800 p-4 flex justify-between items-center fixed top-0 w-full z-10"
       >
-        <h1 className="text-xl font-medium text-gray-100">Lumin</h1>
+        <h1 className="text-xl font-medium text-gray-100">Cognita</h1>
         
         <div className="relative">
           <motion.button
