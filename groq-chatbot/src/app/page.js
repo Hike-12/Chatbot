@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { personalities } from '@/app/lib/personalities';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, ChevronDown, Loader } from 'lucide-react';
+import { Send, ChevronDown, Loader,Trash2 } from 'lucide-react';
 
 export default function Home() {
   const [messages, setMessages] = useState([]);
@@ -14,8 +14,17 @@ export default function Home() {
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
 
+  const clearChat = () => {
+  sessionStorage.removeItem('chatHistory');
+  setMessages([]);
+};
+
   useEffect(() => {
     setIsClient(true);
+    const storedMessages = sessionStorage.getItem('chatHistory');
+    if (storedMessages) {
+      setMessages(JSON.parse(storedMessages));
+    }
   }, []);
 
   // Auto-scroll to bottom on new messages
@@ -23,7 +32,12 @@ export default function Home() {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages]);
+    
+    // Save messages to sessionStorage whenever they change
+    if (isClient && messages.length > 0) {
+      sessionStorage.setItem('chatHistory', JSON.stringify(messages));
+    }
+  }, [messages, isClient]);
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -33,11 +47,15 @@ export default function Home() {
     setInput('');
     setLoading(true);
 
+    // Get all messages for context
+    const conversationHistory = [...messages, userMsg];
+
     const res = await fetch('/api/chat', {
       method: 'POST',
       body: JSON.stringify({
         message: input,
         personality: personalities[selectedPersonality],
+        history: conversationHistory // Send the conversation history
       }),
     });
 
@@ -58,7 +76,7 @@ export default function Home() {
         transition={{ duration: 0.4 }}
         className="bg-zinc-950 border-b border-zinc-800 p-4 flex justify-between items-center fixed top-0 w-full z-10"
       >
-        <h1 className="text-xl font-medium text-gray-100">Groq Personality</h1>
+        <h1 className="text-xl font-medium text-gray-100">Chatty</h1>
         
         <div className="relative">
           <motion.button
@@ -176,6 +194,16 @@ export default function Home() {
           >
             <Send size={20} />
           </motion.button>
+          <motion.button
+  onClick={clearChat}
+  whileHover={{ backgroundColor: "rgba(39, 39, 42, 0.8)" }}
+  whileTap={{ scale: 0.95 }}
+  className="flex items-center space-x-1 m-2 bg-zinc-900 px-3 py-2 rounded-md text-sm text-red-400"
+  title="Clear chat history"
+>
+  <Trash2 size={20} />
+  <span>Clear</span>
+</motion.button>
         </div>
       </motion.div>
     </div>
