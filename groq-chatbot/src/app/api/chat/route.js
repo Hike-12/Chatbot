@@ -19,7 +19,20 @@ ${Object.keys(userProfile.personalDetails).length > 0 ? "- Personal details: " +
     .map(([key, value]) => `${key}: ${value}`)
     .join(', ') : ""}
 
-Adapt your responses to match their communication style, interests, and emotional state while maintaining the personality characteristics above.Please try to mimic human responses and dont be over the top unless the user explicitly asks for it.`;
+IMPORTANT: Format your responses using proper markdown syntax:
+- Use ## for headings
+- Use **bold** and *italic* for emphasis
+- Use \`code\` for inline code and triple backticks for code blocks with language specification
+- Use > for blockquotes
+- For bullet points, use hyphens with a PROPER LINE BREAK after each point:
+  - Like
+  - This
+  - With each point on a new line
+- For numbered lists, use numbers with PROPER LINE BREAKS
+-Keep the conversation engaging and relevant to the user's interests.
+-Keep the replies short unless the user asks for more details.
+
+Adapt your responses to match their communication style, interests, and emotional state while maintaining the personality characteristics above.`;
   }
 
   // Get the last few messages for context (limit to avoid token issues)
@@ -55,7 +68,6 @@ Adapt your responses to match their communication style, interests, and emotiona
   });
 
   const data = await res.json();
-  console.log('Response from Groq:', data);
   const reply = data.choices?.[0]?.message?.content || 'Sorry, no response.';
 
   return Response.json({ reply });

@@ -4,6 +4,12 @@ import { personalities } from '@/app/lib/personalities';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, ChevronDown, Loader,Trash2 } from 'lucide-react';
 
+import ReactMarkdown from 'react-markdown';
+import rehypeHighlight from 'rehype-highlight';
+import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
+
+
 export default function Home() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -48,14 +54,14 @@ export default function Home() {
     setLoading(true);
 
     // Get all messages for context
-    const conversationHistory = [...messages, userMsg];
+    const limitedHistory = [...messages, userMsg].slice(-10);
 
     const res = await fetch('/api/chat', {
       method: 'POST',
       body: JSON.stringify({
         message: input,
         personality: personalities[selectedPersonality],
-        history: conversationHistory // Send the conversation history
+        history: limitedHistory // Send the conversation history
       }),
     });
 
@@ -76,7 +82,7 @@ export default function Home() {
         transition={{ duration: 0.4 }}
         className="bg-zinc-950 border-b border-zinc-800 p-4 flex justify-between items-center fixed top-0 w-full z-10"
       >
-        <h1 className="text-xl font-medium text-gray-100">Chatty</h1>
+        <h1 className="text-xl font-medium text-gray-100">Lumin</h1>
         
         <div className="relative">
           <motion.button
@@ -131,24 +137,35 @@ export default function Home() {
           {isClient && (
             <AnimatePresence>
               {messages.map((msg) => (
-                <motion.div
-                  key={msg.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div 
-                    className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-3 rounded-2xl ${
-                      msg.role === 'user'
-                        ? 'bg-blue-900 bg-opacity-50 text-blue-100'
-                        : 'bg-zinc-900 text-gray-200'
-                    }`}
-                  >
-                    {msg.content}
-                  </div>
-                </motion.div>
-              ))}
+  <motion.div
+    key={msg.id}
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.3 }}
+    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+  >
+    <div 
+      className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-3 rounded-2xl ${
+        msg.role === 'user'
+          ? 'bg-blue-900 bg-opacity-50 text-blue-100'
+          : 'bg-zinc-900 text-gray-200'
+      }`}
+    >
+      {msg.role === 'assistant' ? (
+  <div className="prose prose-invert prose-sm max-w-none">
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeRaw, rehypeHighlight]}
+    >
+      {msg.content}
+    </ReactMarkdown>
+  </div>
+) : (
+  msg.content
+)}
+    </div>
+  </motion.div>
+))}
             </AnimatePresence>
           )}
           
@@ -177,13 +194,19 @@ export default function Home() {
         className="bg-zinc-950 border-t border-zinc-900 p-4 fixed bottom-0 w-full"
       >
         <div className="max-w-3xl mx-auto flex items-center">
-          <input
-            type="text"
+          <textarea
             className="flex-1 p-3 rounded-l-lg bg-zinc-900 border-r border-zinc-800 text-gray-200 focus:outline-none"
             placeholder="Type your message..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+            onKeyDown={(e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }}
+  rows={1}
+  style={{ minHeight: '44px', maxHeight: '150px' }}
           />
           <motion.button
             onClick={sendMessage}
