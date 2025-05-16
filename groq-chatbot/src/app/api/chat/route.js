@@ -56,16 +56,16 @@ Adapt your responses to match their communication style, interests, and emotiona
   }
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer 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',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'llama3-8b-8192',
-      messages: apiMessages,
-    }),
-  });
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    model: 'llama3-8b-8192',
+    messages: apiMessages,
+  }),
+});
 
   const data = await res.json();
   const reply = data.choices?.[0]?.message?.content || 'Sorry, no response.';
